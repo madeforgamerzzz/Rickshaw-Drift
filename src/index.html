@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#2a2440">
+<title>রিকশা ড্রিফট: গলি ভার্সন</title>
+<style>
+/*FONTS*/
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#2a2440;color:#fff;font-family:"Baloo Da 2","Noto Sans Bengali",sans-serif;user-select:none;-webkit-user-select:none}
+body{touch-action:none}
+canvas{display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;gap:12px;padding:max(16px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));overflow-y:auto;touch-action:pan-y;text-align:center}
+.screen.open{display:flex}
+.screen>*{flex-shrink:0}
+h1{font-size:clamp(46px,9vw,100px);line-height:1.15;color:#ffd43b;text-shadow:0 5px 0 #a3122f,0 14px 30px #0009;margin-top:2vh}
+h1 small{display:block;font-size:.36em;color:#fff;text-shadow:0 3px 0 #a3122f}
+h2{font-size:34px;color:#ffd43b;text-shadow:0 3px 0 #a3122f}
+h3{font-size:21px;text-align:left;margin:6px 2px}
+.go,.alt{border-radius:14px;padding:8px 30px;font-weight:800}
+.go{background:#ffd43b;color:#1a1d22;font-size:24px;box-shadow:0 4px 0 #a3122f}
+.alt{background:#14161dcc;font-size:19px;border:1px solid #fff3}
+.coinline{background:#14161dcc;border-radius:99px;padding:3px 18px;font-weight:800;color:#ffd43b;font-size:20px}
+#main{background:linear-gradient(#120c1f66,#0000 30%,#0000 55%,#120c1fdd)}
+#main .menu{margin-top:auto;display:flex;flex-direction:column;gap:12px;width:min(330px,100%)}
+#main .row{display:flex;gap:10px}#main .row button{flex:1;padding:8px 6px}
+#career,#settings,#race,#how{background:#140f22d9}
+#splash{justify-content:flex-end;background:linear-gradient(#120c1f66,#0000 35%,#0000 55%,#120c1fee);padding-bottom:8vh}
+#splash h1{margin-bottom:auto}
+input{font:inherit;font-size:18px;text-align:center;border-radius:12px;border:2px solid #ffd43b;background:#14161dee;color:#fff;padding:5px 12px;width:min(300px,100%);user-select:text;-webkit-user-select:text}
+label{font-size:13px;color:#cbd3dc;align-self:center;min-width:34px}
+#missions{display:flex;flex-direction:column;background:#14161dcc;border-radius:12px;padding:6px 14px;font-size:13.5px;line-height:1.55}
+#missions b{color:#ffd43b}.done{color:#8dffba}
+#hello{font-weight:600;text-shadow:0 2px 6px #000}
+.wrap{width:min(720px,100%);display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:#ffffff1c;border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;line-height:1.3}
+.tile b{font-size:28px;color:#ffd43b}.tile span{font-size:15px}.tile i{font-style:normal;color:#ffd43b;letter-spacing:2px}
+.tile.cur{outline:3px solid #ffd43b}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:#ffffff1c;border-radius:12px;padding:7px 18px;font-weight:600;font-size:17px}
+.chip.sel{background:#ffd43b;color:#1a1d22}
+.chip small{display:block;font-size:12px;opacity:.75}
+#drivers{justify-content:flex-start;background:linear-gradient(90deg,#0000 45%,#140f22dd 70%);align-items:flex-end}
+#drivers .panel{width:min(400px,100%);display:flex;flex-direction:column;gap:9px}
+#driverList{display:flex;flex-direction:column;gap:6px}
+#driverInfo{background:#14161de6;border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:7px}
+.chip.mini{font-size:13px;padding:3px 9px}
+#garage{justify-content:flex-start;background:linear-gradient(90deg,#0000 45%,#140f22dd 70%);align-items:flex-end}
+#garage .panel{width:min(400px,100%);display:flex;flex-direction:column;gap:9px}
+#cars{display:flex;flex-direction:column;gap:6px}
+.car{display:flex;gap:10px;align-items:center;background:#14161dcc;border-radius:12px;padding:5px 14px;text-align:left;font-weight:600}
+.car span{flex:1}.car em{font-style:normal;color:#ffd43b;font-size:15px}.car.sel{outline:2px solid #ffd43b}
+#carInfo{background:#14161de6;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.stat{display:grid;grid-template-columns:80px 1fr;align-items:center;text-align:left;font-size:14px}
+.stat u{height:8px;border-radius:9px;background:#fff2;overflow:hidden}.stat s{display:block;height:100%;background:#2fd07a}
+.keyrow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#ffffff12;border-radius:12px;padding:5px 12px}
+.keyrow .chip{min-width:180px}
+#how p{text-align:left;line-height:1.6;background:#ffffff12;border-radius:12px;padding:10px 14px}
+#pause{justify-content:center;background:#0f0b1ccc}
+#result{background:#0f0b1ce6}
+#card{width:min(400px,100%,calc((100vh - 170px)*.9));height:auto;border-radius:16px;margin-top:auto}
+#result .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:auto}
+#hud{display:none;position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 6px #000a}
+.play #hud{display:block}
+#top{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));font-weight:800}
+#coinbox{font-size:30px;color:#ffd43b}
+#stars{position:relative;display:inline-block;font-size:22px;color:#fff5;white-space:nowrap}
+#stars:before{content:"★★★★★"}
+#stars i{position:absolute;left:0;top:0;overflow:hidden;color:#ffd43b;font-style:normal}
+#stars i:before{content:"★★★★★"}
+#speed{font-size:17px}
+.meter{display:flex;align-items:center;gap:5px;font-size:13px;margin-top:3px}.meter u{width:96px;height:9px;background:#0008;border-radius:9px;overflow:hidden;border:1px solid #fff4}.meter s{display:block;height:100%}.meter span{width:20px;text-align:center}
+#boost{background:#19d3ff}#drift{background:#ff7a1a}#rage{background:linear-gradient(90deg,#ffd43b,#ff2a2a)}
+#threat{position:absolute;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 68px);transform:translateX(-50%);background:#b3122fee;border-radius:99px;padding:2px 16px;font-weight:800;white-space:nowrap;animation:blink .8s infinite alternate}@keyframes blink{to{background:#14161dee}}
+#job{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);background:#14161dd9;border-radius:14px;padding:5px 14px 8px;min-width:200px;max-width:calc(100vw - 230px);text-align:center;text-shadow:none}
+#job1{display:block;font-weight:800;font-size:17px;line-height:1.3}#job2{display:block;font-size:13px;color:#cbd3dc}
+#bar{height:6px;border-radius:9px;background:#fff2;overflow:hidden;margin-top:4px}#bar i{display:block;height:100%}
+#pauseBtn{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;background:#14161dcc;pointer-events:auto;font-weight:800}
+#toast{position:absolute;left:50%;top:21%;width:92%;transform:translateX(-50%);text-align:center;font-weight:800;font-size:clamp(21px,3.6vw,34px);opacity:0}
+#toast.on{animation:t 1.9s both}@keyframes t{0%{opacity:0;margin-top:14px}12%,78%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-10px}}
+.bad{color:#ff9a8a}.good{color:#8dffba}
+#bub{position:absolute;left:0;top:0;display:none;background:#fff;color:#1a1d22;border-radius:12px;padding:3px 12px;font-weight:800;text-shadow:none;width:max-content;max-width:220px;text-align:center;line-height:1.35}
+.pad{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));display:none;gap:10px;pointer-events:auto;touch-action:none}
+.touch .pad{display:flex}
+.pad button{width:clamp(56px,min(18vw,18vh),82px);aspect-ratio:1;border-radius:50%;background:#14161d99;border:2px solid #fff6;font-weight:800;font-size:16px;touch-action:none}
+.pad button.on{background:#ffd43bdd;color:#1a1d22}
+#padL{left:max(10px,env(safe-area-inset-left))}#padL button{font-size:30px}
+#padR{right:max(10px,env(safe-area-inset-right));display:none;grid-template-columns:auto auto}
+.touch #padR{display:grid}
+#padR button[data-a=boost]{background:#0b6f8fcc}
+#gas{display:none}.noauto #gas{display:block}
+.touch .keys{display:none}
+@media(max-height:520px){h1{font-size:44px}#main .menu{gap:7px;width:min(420px,100%)}.go{font-size:20px}}
+@media(orientation:portrait){#drivers{background:linear-gradient(#0000 30%,#140f22dd 48%);align-items:center}#drivers .panel{margin-top:34vh}#drivers h2{display:none}#garage{background:linear-gradient(#0000 30%,#140f22dd 48%);align-items:center}#garage .panel{margin-top:34vh}#garage h2{display:none}}
+</style>
+</head>
+<body>
+<div id="hud">
+  <div id="top"><div id="coinbox">🪙 <span id="coins">০</span></div><div id="stars"><i></i></div><div id="speed"></div>
+    <div class="meter"><span>❤️</span><u><s id="hp"></s></u></div>
+    <div class="meter"><span>⚡</span><u><s id="boost"></s></u></div>
+    <div class="meter"><span>💨</span><u><s id="drift"></s></u></div>
+    <div class="meter" id="rageRow"><span id="face">😊</span><u><s id="rage"></s></u></div></div>
+  <div id="job"><b id="job1"></b><span id="job2"></span><div id="bar"><i></i></div></div>
+  <button id="pauseBtn" aria-label="পজ">II</button>
+  <div id="threat" hidden></div><div id="toast"></div><div id="bub"></div>
+  <div class="pad" id="padL"><button data-a="left">◀</button><button data-a="right">▶</button></div>
+  <div class="pad" id="padR"><button data-a="bell">🔔 বেল</button><button data-a="boost">⚡ বুস্ট</button><button data-a="drift">ড্রিফট</button><button data-a="down">ব্রেক</button><button data-a="up" id="gas">প্যাডেল</button></div>
+</div>
+
+<div class="screen" id="splash">
+  <h1>রিকশা ড্রিফট<small>গলি ভার্সন</small></h1>
+  <label for="player">আপনার নাম (খবরের কাগজে ছাপা হবে!)</label>
+  <input id="player" maxlength="20" placeholder="নাম লিখুন">
+  <button class="go" id="enter">ঢুকুন</button>
+</div>
+
+<div class="screen" id="main">
+  <h1>রিকশা ড্রিফট<small>গলি ভার্সন</small></h1>
+  <div class="menu">
+    <div id="hello"></div>
+    <div class="coinline">🪙 <span class="wallet">০</span> কয়েন</div>
+    <div id="missions"></div>
+    <button class="go" data-go="career">ক্যারিয়ার</button>
+    <div class="row"><button class="alt" data-go="race">রেস</button><button class="alt" data-go="endless">এন্ডলেস</button></div>
+    <div class="row"><button class="alt" data-go="garage">গ্যারেজ</button><button class="alt" data-go="drivers">ড্রাইভার</button></div>
+    <div class="row"><button class="alt" data-go="how">নিয়ম</button><button class="alt" data-go="settings">সেটিংস</button></div>
+  </div>
+</div>
+
+<div class="screen" id="career"><h2>ক্যারিয়ার</h2><div class="wrap" id="levels"></div><button class="alt" data-go="main">← ফিরে যান</button></div>
+
+<div class="screen" id="race"><h2>রেস</h2>
+  <div class="wrap"><p>পাঁচজন বট মামার সাথে ৯০০ মিটার। ম্যাপ খোলে ক্যারিয়ার থেকে।</p><div class="chips" id="raceMaps"></div><div class="chips" id="raceDiff"></div></div>
+  <button class="go" id="raceStart">রেস শুরু</button><button class="alt" data-go="main">← ফিরে যান</button>
+</div>
+
+<div class="screen" id="garage"><div class="panel"><h2>গ্যারেজ</h2><div class="coinline">🪙 <span class="wallet">০</span></div><div id="cars"></div><div id="carInfo"></div><button class="alt" data-go="main">← ফিরে যান</button></div></div>
+
+<div class="screen" id="drivers"><div class="panel"><h2>ড্রাইভার</h2><div class="coinline">🪙 <span class="wallet">০</span></div><div id="driverList"></div><div id="driverInfo"></div><button class="alt" data-go="main">← ফিরে যান</button></div></div>
+
+<div class="screen" id="how"><h2>খেলার নিয়ম</h2>
+  <div class="wrap">
+    <p><b>চালানো:</b> <span class="keys">W/↑ প্যাডেল, S/↓ ব্রেক, A D বা ← → ঘোরানো, E বুস্ট, স্পেস বেল, Shift ড্রিফট, Esc পজ।</span> মোবাইলে পর্দার বাটন; গাড়ি নিজে চলে (সেটিংসে বন্ধ করা যায়)।</p>
+    <p><b>ড্রিফট:</b> স্পিডে থাকা অবস্থায় ড্রিফট চেপে ঘোরান, কমলা বার ভরলে ছেড়ে দিন। বুস্ট পাবেন।</p>
+    <p><b>ক্যারিয়ার:</b> হলুদ আলোতে যাত্রী, সবুজ আলোতে নামানো। রাস্তার বাম পাশে গিয়ে ব্রেক করে আস্তে হোন। তারা শেষ হলে লেভেল ফেল।</p>
+    <p><b>বেল:</b> মানুষ আর কুকুর সরে, সামনের রিকশাও একটু জায়গা দেয়। মিছিল সরে না, পাশ কাটাতে হবে।</p>
+    <p><b>বুস্ট ⚡:</b> চেপে ধরলে ঝড়ের গতি। রাস্তার সবুজ ব্যাটারি, ড্রিফট আর কাটিং দিয়ে ভরে।</p>
+    <p><b>হেলথ ❤️:</b> ধাক্কায় কমে, রাস্তার লাল রেঞ্চ তুললে ঠিক হয়। শেষ হলে রিকশা আকাশে!</p>
+    <p><b>রাগ 😠:</b> ধাক্কা আর বেশি স্পিডে যাত্রী রাগে। শান্তভাবে চালালে কমে। পুরো ভরলে যাত্রী নেমে যায়।</p>
+    <p><b>বিপদ:</b> মানুষকে ধাক্কা দিলে পাবলিক ধাওয়া দেবে। লাল বাতি ভাঙলে বা অনেকক্ষণ ডান পাশে চালালে পুলিশ। ছিনতাইকারী ব্যাগ নিলে ধাওয়া করে ধরুন।</p>
+    <p><b>কয়েন:</b> রাস্তা থেকে তুলুন, গাড়ির গা ঘেঁষে কাটিং দিন, ট্রিপ আর রেস জিতুন। গ্যারেজে নতুন রিকশা কিনুন।</p>
+  </div>
+  <button class="alt" data-go="main">← ফিরে যান</button>
+</div>
+
+<div class="screen" id="settings"><h2>সেটিংস</h2>
+  <div class="wrap"><div class="chips" id="toggles"></div>
+    <div class="keys wrap"><h3>কী ম্যাপ (বদলাতে চাপুন, Esc দিলে বাতিল)</h3><div class="wrap" id="keymap"></div><div class="chips"><button class="chip" id="resetKeys">ডিফল্ট কী ফেরত আনুন</button></div></div>
+    <p id="audioStatus"></p>
+    <div class="chips"><button class="chip" id="wipe">সব সেভ মুছুন</button></div>
+  </div>
+  <button class="alt" data-go="main">← ফিরে যান</button>
+</div>
+
+<div class="screen" id="pause"><h2>পজ</h2><button class="go" id="resume">চালিয়ে যান</button><button class="alt" id="retry">আবার শুরু</button><button class="alt" data-go="main">মেনু</button></div>
+
+<div class="screen" id="result">
+  <canvas id="card" width="1080" height="1200"></canvas>
+  <div class="row"><button class="go" id="nextBtn">পরের লেভেল</button><button class="go" id="again">আবার</button><button class="alt" id="saveCard">কার্ড সেভ</button><button class="alt" id="menuBtn">মেনু</button></div>
+</div>
+<script src="dialogues.js"></script>
+<!--GAME-->
+</body>
+</html>
